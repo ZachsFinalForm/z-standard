@@ -1,1 +1,227 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1214"><title>Workout program builder | Z-STANDARD</title><link rel="stylesheet" href="style.css"></head><body data-page="workouts"><header><div class="nav"><a class="logo" href="index.html">Z-<span>STANDARD</span></a><nav aria-label="Main navigation"><a class="" href="index.html">Home</a><a class="" href="calculator.html">Calculator</a><a class="" href="nutrition.html">Food tracker</a><a class="" href="meals.html">Meal planner</a><a class="active" href="workouts.html">Workouts</a><a class="" href="bodyfat.html">Body fat</a><a class="" href="goals.html">Goal timeline</a></nav></div></header><main><div class="hero"><div class="eyebrow">TRAIN SMARTER · EAT BETTER</div><h1>Workout program builder</h1><p>Choose your training level, goal, days, and split. Swap movements that do not work for you and see exercise demonstrations.</p></div><section class="card"><h2>Program settings</h2><div class="formgrid"><div class="field"><label for="location">Where are you training?</label><select id="location"><option value="gym">Gym</option><option value="home">At home</option></select></div><div class="field"><label for="experience">Experience</label><select id="experience"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></div><div class="field"><label for="workoutGoal">Goal</label><select id="workoutGoal"><option value="cut">Cutting</option><option value="maintain">Maintenance</option><option value="bulk">Bulking</option></select></div><div class="field"><label for="days">Days per week</label><select id="days"><option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option><option value="4">4 days</option><option value="5">5 days</option><option value="6">6 days</option><option value="7">7 days</option></select></div><div class="field"><label for="split">Workout split</label><select id="split"><option value="recommended">Recommended</option><option value="full">Full Body</option><option value="upperlower">Upper / Lower</option><option value="ppl">Push / Pull / Legs</option><option value="bodypart">Body-Part Split</option></select></div></div><div id="homeEquipment" class="card hidden" style="margin-top:18px"><h3>Home training setup</h3><p>Select bodyweight only, or check the equipment you have. Your workout and exercise swaps will use these options.</p><div class="field"><label for="homeMode">Home workout type</label><select id="homeMode"><option value="bodyweight">Bodyweight only</option><option value="equipment">Use my equipment</option></select></div><div id="equipmentChoices" class="chips hidden"><label class="chip"><input type="checkbox" class="equip" value="dumbbell" style="width:auto"> Dumbbells</label><label class="chip"><input type="checkbox" class="equip" value="bands" style="width:auto"> Resistance bands</label><label class="chip"><input type="checkbox" class="equip" value="kettlebell" style="width:auto"> Kettlebell</label><label class="chip"><input type="checkbox" class="equip" value="bench" style="width:auto"> Bench</label><label class="chip"><input type="checkbox" class="equip" value="pullup" style="width:auto"> Pull-up bar</label></div></div><div class="actions"><button id="generateWorkouts">Generate program</button><button class="alt" id="resetExercises">Reset exercise dislikes</button></div><p id="workoutStatus" aria-live="polite"></p><div id="workoutSummary"></div></section><div id="workouts"></div><p class="muted">Exercise videos open an external YouTube results page, so you can choose a suitable demonstration. Take recovery days as needed, especially with 6–7 training days.</p></main><footer class="footer">Z-STANDARD · Estimates are educational, not medical advice. Your data stays in this browser. Exercise substitutions may not suit every injury or disability.</footer><script src="app.js" defer></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <meta content="#0b1214" name="theme-color"/>
+  <title>
+   Workout program builder | Z-STANDARD
+  </title>
+  <link href="style.css" rel="stylesheet"/>
+ </head>
+ <body data-page="workouts">
+  <header>
+   <div class="nav">
+    <a class="logo" href="index.html">
+     Z-
+     <span>
+      STANDARD
+     </span>
+    </a>
+    <nav aria-label="Main navigation">
+     <a class="" href="index.html">
+      Home
+     </a>
+     <a class="" href="calculator.html">
+      Calculator
+     </a>
+     <a class="" href="nutrition.html">
+      Food tracker
+     </a>
+     <a class="" href="meals.html">
+      Meal planner
+     </a>
+     <a class="active" href="workouts.html">
+      Workouts
+     </a>
+     <a class="" href="bodyfat.html">
+      Body fat
+     </a>
+     <a class="" href="goals.html">
+      Goal timeline
+     </a>
+    </nav>
+   </div>
+  </header>
+  <main>
+   <div class="hero">
+    <div class="eyebrow">
+     TRAIN SMARTER &middot; EAT BETTER
+    </div>
+    <h1>
+     Workout program builder
+    </h1>
+    <p>
+     Choose your training level, goal, days, and split. Swap movements that do not work for you and see exercise demonstrations.
+    </p>
+   </div>
+   <section class="card">
+    <h2>
+     Program settings
+    </h2>
+    <div class="formgrid">
+     <div class="field">
+      <label for="location">
+       Where are you training?
+      </label>
+      <select id="location">
+       <option value="gym">
+        Gym
+       </option>
+       <option value="home">
+        At home
+       </option>
+      </select>
+     </div>
+     <div class="field">
+      <label for="experience">
+       Experience
+      </label>
+      <select id="experience">
+       <option value="beginner">
+        Beginner
+       </option>
+       <option value="intermediate">
+        Intermediate
+       </option>
+       <option value="advanced">
+        Advanced
+       </option>
+      </select>
+     </div>
+     <div class="field">
+      <label for="workoutGoal">
+       Goal
+      </label>
+      <select id="workoutGoal">
+       <option value="cut">
+        Cutting
+       </option>
+       <option value="maintain">
+        Maintenance
+       </option>
+       <option value="bulk">
+        Bulking
+       </option>
+      </select>
+     </div>
+     <div class="field">
+      <label for="days">
+       Days per week
+      </label>
+      <select id="days">
+       <option value="1">
+        1 day
+       </option>
+       <option value="2">
+        2 days
+       </option>
+       <option value="3">
+        3 days
+       </option>
+       <option value="4">
+        4 days
+       </option>
+       <option value="5">
+        5 days
+       </option>
+       <option value="6">
+        6 days
+       </option>
+       <option value="7">
+        7 days
+       </option>
+      </select>
+     </div>
+     <div class="field">
+      <label for="split">
+       Workout split
+      </label>
+      <select id="split">
+       <option value="recommended">
+        Recommended
+       </option>
+       <option value="full">
+        Full Body
+       </option>
+       <option value="upperlower">
+        Upper / Lower
+       </option>
+       <option value="ppl">
+        Push / Pull / Legs
+       </option>
+       <option value="bodypart">
+        Body-Part Split
+       </option>
+      </select>
+     </div>
+    </div>
+    <div class="card hidden" id="homeEquipment" style="margin-top:18px">
+     <h3>
+      Home training setup
+     </h3>
+     <p>
+      Select bodyweight only, or check the equipment you have. Your workout and exercise swaps will use these options.
+     </p>
+     <div class="field">
+      <label for="homeMode">
+       Home workout type
+      </label>
+      <select id="homeMode">
+       <option value="bodyweight">
+        Bodyweight only
+       </option>
+       <option value="equipment">
+        Use my equipment
+       </option>
+      </select>
+     </div>
+     <div class="chips hidden" id="equipmentChoices">
+      <label class="chip">
+       <input class="equip" style="width:auto" type="checkbox" value="dumbbell"/>
+       Dumbbells
+      </label>
+      <label class="chip">
+       <input class="equip" style="width:auto" type="checkbox" value="bands"/>
+       Resistance bands
+      </label>
+      <label class="chip">
+       <input class="equip" style="width:auto" type="checkbox" value="kettlebell"/>
+       Kettlebell
+      </label>
+      <label class="chip">
+       <input class="equip" style="width:auto" type="checkbox" value="bench"/>
+       Bench
+      </label>
+      <label class="chip">
+       <input class="equip" style="width:auto" type="checkbox" value="pullup"/>
+       Pull-up bar
+      </label>
+     </div>
+    </div>
+    <div class="actions">
+     <button id="generateWorkouts">
+      Generate program
+     </button>
+     <button class="alt" id="resetExercises">
+      Reset exercise dislikes
+     </button>
+    </div>
+    <p aria-live="polite" id="workoutStatus">
+    </p>
+    <div id="workoutSummary">
+    </div>
+   </section>
+   <div id="workouts">
+   </div>
+   <p class="muted">
+    Exercise videos open an external YouTube results page, so you can choose a suitable demonstration. Take recovery days as needed, especially with 6&ndash;7 training days.
+   </p>
+  </main>
+  <footer class="footer">
+   Z-STANDARD &middot; Estimates are educational, not medical advice. Your data stays in this browser. Exercise substitutions may not suit every injury or disability.
+  </footer>
+  <script defer="" src="app.js">
+  </script>
+ </body>
+</html>
