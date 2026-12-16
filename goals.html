@@ -1,1 +1,170 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1214"><title>Personalized goal timeline | Z-STANDARD</title><link rel="stylesheet" href="style.css"></head><body data-page="goals"><header><div class="nav"><a class="logo" href="index.html">Z-<span>STANDARD</span></a><nav aria-label="Main navigation"><a class="" href="index.html">Home</a><a class="" href="calculator.html">Calculator</a><a class="" href="nutrition.html">Food tracker</a><a class="" href="meals.html">Meal planner</a><a class="" href="workouts.html">Workouts</a><a class="" href="bodyfat.html">Body fat</a><a class="active" href="goals.html">Goal timeline</a></nav></div></header><main><div class="hero"><div class="eyebrow">TRAIN SMARTER · EAT BETTER</div><h1>Personalized goal timeline</h1><p>No idea how long to cut or bulk? Get a suggested duration. Advanced athletes can enter a deadline and review whether it is realistic.</p></div><section class="card"><h2>Build your roadmap</h2><div class="formgrid"><div class="field"><label for="units">Measurement system</label><select id="units"><option value="us">US · lb, ft/in, oz, fl oz</option><option value="metric">Metric · kg, cm, g, L</option></select></div><div class="field"><label for="goalMode">Goal</label><select id="goalMode"><option value="cut">Cut · lose weight</option><option value="bulk">Bulk · gain weight</option><option value="maintain">Maintain / improve performance</option></select></div><div class="field"><label for="currentWeight">Current weight</label><input id="currentWeight" type="number" value="180" data-measure="weight"></div><div class="field"><label for="goalWeight">Target weight</label><input id="goalWeight" type="number" value="165" data-measure="weight"></div><div class="field"><label for="goalLevel">Experience</label><select id="goalLevel"><option value="beginner">Beginner · suggest timeframe</option><option value="advanced">Advanced · use my deadline</option></select></div><div class="field hidden" id="deadlineField"><label for="timelineWeeks">Deadline in weeks (advanced only)</label><input id="timelineWeeks" type="number" value="12" ></div><div class="field"><label for="goalDays">Lifting days per week</label><select id="goalDays"><option value="1">1 day</option><option value="2">2 days</option><option value="3">3 days</option><option value="4">4 days</option><option value="5">5 days</option><option value="6">6 days</option><option value="7">7 days</option></select></div></div><div class="actions"><button id="goalGenerate">Build goal timeline</button><a href="calculator.html" class="btn alt">Set calorie target</a></div><div id="goalResult" aria-live="polite"></div></section></main><footer class="footer">Z-STANDARD · Estimates are educational, not medical advice. Your data stays in this browser. Exercise substitutions may not suit every injury or disability.</footer><script src="app.js" defer></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <meta content="#0b1214" name="theme-color"/>
+  <title>
+   Personalized goal timeline | Z-STANDARD
+  </title>
+  <link href="style.css" rel="stylesheet"/>
+ </head>
+ <body data-page="goals">
+  <header>
+   <div class="nav">
+    <a class="logo" href="index.html">
+     Z-
+     <span>
+      STANDARD
+     </span>
+    </a>
+    <nav aria-label="Main navigation">
+     <a class="" href="index.html">
+      Home
+     </a>
+     <a class="" href="calculator.html">
+      Calculator
+     </a>
+     <a class="" href="nutrition.html">
+      Food tracker
+     </a>
+     <a class="" href="meals.html">
+      Meal planner
+     </a>
+     <a class="" href="workouts.html">
+      Workouts
+     </a>
+     <a class="" href="bodyfat.html">
+      Body fat
+     </a>
+     <a class="active" href="goals.html">
+      Goal timeline
+     </a>
+    </nav>
+   </div>
+  </header>
+  <main>
+   <div class="hero">
+    <div class="eyebrow">
+     TRAIN SMARTER &middot; EAT BETTER
+    </div>
+    <h1>
+     Personalized goal timeline
+    </h1>
+    <p>
+     No idea how long to cut or bulk? Get a suggested duration. Advanced athletes can enter a deadline and review whether it is realistic.
+    </p>
+   </div>
+   <section class="card">
+    <h2>
+     Build your roadmap
+    </h2>
+    <div class="formgrid">
+     <div class="field">
+      <label for="units">
+       Measurement system
+      </label>
+      <select id="units">
+       <option value="us">
+        US &middot; lb, ft/in, oz, fl oz
+       </option>
+       <option value="metric">
+        Metric &middot; kg, cm, g, L
+       </option>
+      </select>
+     </div>
+     <div class="field">
+      <label for="goalMode">
+       Goal
+      </label>
+      <select id="goalMode">
+       <option value="cut">
+        Cut &middot; lose weight
+       </option>
+       <option value="bulk">
+        Bulk &middot; gain weight
+       </option>
+       <option value="maintain">
+        Maintain / improve performance
+       </option>
+      </select>
+     </div>
+     <div class="field">
+      <label for="currentWeight">
+       Current weight
+      </label>
+      <input data-measure="weight" id="currentWeight" step="any" type="number" value="180"/>
+     </div>
+     <div class="field">
+      <label for="goalWeight">
+       Target weight
+      </label>
+      <input data-measure="weight" id="goalWeight" step="any" type="number" value="165"/>
+     </div>
+     <div class="field">
+      <label for="goalLevel">
+       Experience
+      </label>
+      <select id="goalLevel">
+       <option value="beginner">
+        Beginner &middot; suggest timeframe
+       </option>
+       <option value="advanced">
+        Advanced &middot; use my deadline
+       </option>
+      </select>
+     </div>
+     <div class="field hidden" id="deadlineField">
+      <label for="timelineWeeks">
+       Deadline in weeks (advanced only)
+      </label>
+      <input id="timelineWeeks" step="any" type="number" value="12"/>
+     </div>
+     <div class="field">
+      <label for="goalDays">
+       Lifting days per week
+      </label>
+      <select id="goalDays">
+       <option value="1">
+        1 day
+       </option>
+       <option value="2">
+        2 days
+       </option>
+       <option value="3">
+        3 days
+       </option>
+       <option value="4">
+        4 days
+       </option>
+       <option value="5">
+        5 days
+       </option>
+       <option value="6">
+        6 days
+       </option>
+       <option value="7">
+        7 days
+       </option>
+      </select>
+     </div>
+    </div>
+    <div class="actions">
+     <button id="goalGenerate">
+      Build goal timeline
+     </button>
+     <a class="btn alt" href="calculator.html">
+      Set calorie target
+     </a>
+    </div>
+    <div aria-live="polite" id="goalResult">
+    </div>
+   </section>
+  </main>
+  <footer class="footer">
+   Z-STANDARD &middot; Estimates are educational, not medical advice. Your data stays in this browser. Exercise substitutions may not suit every injury or disability.
+  </footer>
+  <script defer="" src="app.js">
+  </script>
+ </body>
+</html>
