@@ -1,228 +1,1049 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
- <head>
-  <meta charset="utf-8"/>
-  <meta content="width=device-width,initial-scale=1" name="viewport"/>
-  <meta content="#0b1214" name="theme-color"/>
-  <title>
-   Calorie &amp; macro calculator | Z-STANDARD
-  </title>
-  <link href="style.css" rel="stylesheet"/>
- </head>
- <body data-page="calculator">
-  <header>
-   <div class="nav">
-    <a class="logo" href="index.html">
-     Z-
-     <span>
-      STANDARD
-     </span>
-    </a>
-    <nav aria-label="Main navigation">
-     <a class="" href="index.html">
-      Home
-     </a>
-     <a class="active" href="calculator.html">
-      Calculator
-     </a>
-     <a class="" href="nutrition.html">
-      Food tracker
-     </a>
-     <a class="" href="meals.html">
-      Meal planner
-     </a>
-     <a class="" href="workouts.html">
-      Workouts
-     </a>
-     <a class="" href="bodyfat.html">
-      Body fat
-     </a>
-     <a class="" href="goals.html">
-      Goal timeline
-     </a>
-    </nav>
-   </div>
-  </header>
-  <main>
-   <div class="hero">
-    <div class="eyebrow">
-     TRAIN SMARTER &middot; EAT BETTER
-    </div>
-    <h1>
-     Calorie &amp; macro calculator
-    </h1>
-    <p>
-     Calculate an estimated maintenance level and a practical starting target for cutting, bulking, or maintaining.
-    </p>
-   </div>
-   <section class="card">
-    <h2>
-     Your details
-    </h2>
-    <div class="formgrid">
-     <div class="field">
-      <label for="units">
-       Measurement system
-      </label>
-      <select id="units">
-       <option value="us">
-        US &middot; lb, ft/in, oz, fl oz
-       </option>
-       <option value="metric">
-        Metric &middot; kg, cm, g, L
-       </option>
-      </select>
-     </div>
-     <div class="field">
-      <label for="age">
-       Age (18+)
-      </label>
-      <input id="age" step="any" type="number" value="25"/>
-     </div>
-     <div class="field">
-      <label for="sex">
-       Formula sex input
-      </label>
-      <select id="sex">
-       <option value="male">
-        Male
-       </option>
-       <option value="female">
-        Female
-       </option>
-      </select>
-     </div>
-     <div class="field">
-      <label for="weight">
-       Body weight
-      </label>
-      <input data-measure="weight" id="weight" step="any" type="number" value="180"/>
-     </div>
-     <div class="field">
-      <label>
-       Weight unit
-      </label>
-      <div class="notice" data-metric="Kilograms (kg)" data-unit-label="" data-us="Pounds (lb)">
-       Pounds (lb)
-      </div>
-     </div>
-     <div class="formgrid" id="heightFields">
-     </div>
-     <div class="field">
-      <label for="activity">
-       Activity level
-      </label>
-      <select id="activity">
-       <option value="1.2">
-        Sedentary
-       </option>
-       <option value="1.375">
-        Light &middot; 1&ndash;3 sessions/week
-       </option>
-       <option value="1.55">
-        Moderate &middot; 3&ndash;5 sessions/week
-       </option>
-       <option value="1.725">
-        Very active &middot; 6&ndash;7 sessions/week
-       </option>
-      </select>
-     </div>
-     <div class="field">
-      <label for="goal">
-       Goal
-      </label>
-      <select id="goal">
-       <option value="cut">
-        Cut &middot; lose fat
-       </option>
-       <option value="maintain">
-        Maintain
-       </option>
-       <option value="bulk">
-        Bulk &middot; gain muscle
-       </option>
-      </select>
-     </div>
-    </div>
-    <div class="actions">
-     <button id="calculate">
-      Calculate my targets
-     </button>
-    </div>
-    <div aria-live="polite" id="result">
-    </div>
-   </section>
-   <div class="notice">
-    Uses the Mifflin-St Jeor resting metabolic rate equation with activity multipliers. The sex field is used only for the equation coefficient. Water is a simple body-weight baseline, not a medical prescription.
-   </div>
-  </main>
-  <footer class="footer">
-   Z-STANDARD &middot; Estimates are educational, not medical advice. Your data stays in this browser. Exercise substitutions may not suit every injury or disability.
-  </footer>
-  <script defer="" src="app.js">
-  </script>
-  <script defer="" src="locale_catalog.js">
-  </script>
-  <script defer="" src="language.js">
-  </script>
-  <script>
-   // Translate dynamically generated height labels in the Your Details form.
-   (() => {
-    const rules = [
-     [/^additional\s+inches\b/i, 'Pulgadas adicionales'],
-     [/^height\s*\(?feet\)?/i, 'Altura (pies)'],
-     [/^kilograms\s*\(kg\)/i, 'Kilogramos (kg)']
-    ];
-    const reverse = [
-     [/^pulgadas adicionales/i, 'Additional inches'],
-     [/^altura \(pies\)/i, 'Height (feet)'],
-     [/^kilogramos \(kg\)/i, 'Kilograms (kg)']
-    ];
-    function spanish() {
-     const language = document.querySelector('select[id*="lang" i],select[name*="lang" i],[data-language-select]');
-     const value = language?.value || document.documentElement.lang || '';
-     return /^es(?:[-_]|$)/i.test(value);
-    }
-    function replacePrefix(text, patterns) {
-     for (const [pattern, replacement] of patterns) {
-      if (pattern.test(text)) return text.replace(pattern, replacement);
-     }
-     return text;
-    }
-    function apply() {
-     const area = document.getElementById('heightFields')?.closest('section');
-     if (!area) return;
-     const patterns = spanish() ? rules : reverse;
-     const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
-     let node;
-     while ((node = walker.nextNode())) {
-      if (!node.parentElement?.closest('label, .notice, [data-unit-label]')) continue;
-      const changed = replacePrefix(node.nodeValue.trim(), patterns);
-      if (changed !== node.nodeValue.trim()) node.nodeValue = node.nodeValue.replace(node.nodeValue.trim(), changed);
-     }
-     area.querySelectorAll('input[placeholder], input[aria-label]').forEach(input => {
-      for (const attr of ['placeholder', 'aria-label']) {
-       const old = input.getAttribute(attr);
-       if (old) { const next = replacePrefix(old, patterns); if (next !== old) input.setAttribute(attr, next); }
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0b1214" />
+    <title>Calorie &amp; macro calculator | Z-STANDARD</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      /* Only the additional widget controls. All shared site layout stays in style.css. */
+      .zsub {
+        margin: 26px 0 12px;
       }
-     });
-    }
-    document.addEventListener('DOMContentLoaded', () => {
-     const area = document.getElementById('heightFields')?.closest('section');
-     if (!area) return;
-     let scheduled = false;
-     const schedule = () => {
-      if (scheduled) return;
-      scheduled = true;
-      queueMicrotask(() => { scheduled = false; apply(); });
-     };
-     new MutationObserver(schedule).observe(area, { childList: true, subtree: true, characterData: true });
-     new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-     document.addEventListener('change', schedule);
-     document.addEventListener('click', schedule);
-     schedule();
-    });
-   })();
-  </script>
- </body>
+      .zgroup {
+        padding: 14px;
+        margin: 12px 0;
+        border: 1px solid #4b6462;
+        border-radius: 10px;
+      }
+      .zcheck {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 10px;
+      }
+      .zcheck input {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+      }
+      .zcheck label {
+        margin: 0;
+      }
+      .zgroup .formgrid {
+        margin-top: 12px;
+      }
+      .zlang {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .zlang label {
+        margin: 0;
+        white-space: nowrap;
+      }
+      .zlang select {
+        min-width: 100px;
+      }
+      .zresults {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 18px;
+      }
+      .zstat {
+        border: 1px solid #58736c;
+        border-radius: 10px;
+        padding: 13px;
+        min-width: 0;
+      }
+      .zstat strong {
+        display: block;
+        font-size: 1.4rem;
+      }
+      .zstat small {
+        display: block;
+      }
+      .zerror {
+        padding: 12px;
+        border: 1px solid tomato;
+        border-radius: 8px;
+        margin-top: 14px;
+      }
+      .zhelp {
+        font-size: 0.88rem;
+        opacity: 0.85;
+      }
+      .zextra {
+        margin-top: 15px;
+      }
+      #sportsList,
+      #cardioList {
+        margin-top: 12px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 650px) {
+        .zresults {
+          grid-template-columns: 1fr;
+        }
+        .zlang {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body data-page="calculator">
+    <header>
+      <div class="nav">
+        <a class="logo" href="index.html">Z-<span>STANDARD</span></a>
+        <nav aria-label="Main navigation">
+          <a href="index.html" data-i18n="home">Home</a
+          ><a href="calculator.html" class="active" data-i18n="navcalc">Calculator</a
+          ><a href="nutrition.html" data-i18n="navnut">Food tracker</a
+          ><a href="meals.html" data-i18n="navmeal">Meal planner</a
+          ><a href="workouts.html" data-i18n="navwork">Workouts</a
+          ><a href="bodyfat.html" data-i18n="navfat">Body fat</a
+          ><a href="goals.html" data-i18n="navgoal">Goal timeline</a>
+        </nav>
+        <div class="language-picker zlang">
+          <label for="siteLanguage" data-i18n="language">Language</label
+          ><select id="siteLanguage" aria-label="Language">
+            <option value="en">English</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+            <option value="pt">Português</option>
+            <option value="de">Deutsch</option>
+          </select>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="hero">
+        <div class="eyebrow" data-i18n="eyebrow">TRAIN SMARTER · EAT BETTER</div>
+        <h1 data-i18n="title">Calorie &amp; macro calculator</h1>
+        <p data-i18n="intro">
+          Estimate your daily calorie and macro targets from your actual weekly training schedule.
+        </p>
+      </div>
+      <section class="card">
+        <h2 data-i18n="details">Your details</h2>
+        <div class="formgrid">
+          <div class="field">
+            <label for="units" data-i18n="units">Measurement system</label
+            ><select id="units">
+              <option value="us" data-i18n="us">US · lb, ft/in</option>
+              <option value="metric" data-i18n="metric">Metric · kg, cm</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="age" data-i18n="age">Age (18+)</label
+            ><input id="age" type="number" min="18" max="100" value="25" />
+          </div>
+          <div class="field">
+            <label for="sex" data-i18n="sex">Formula sex input</label
+            ><select id="sex">
+              <option value="male" data-i18n="male">Male</option>
+              <option value="female" data-i18n="female">Female</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="weight" data-i18n="weight">Body weight</label
+            ><input id="weight" type="number" min="1" step="0.1" value="180" />
+          </div>
+          <div class="field">
+            <label data-i18n="weightunit">Weight unit</label>
+            <div class="notice" id="weightLabel">Pounds (lb)</div>
+          </div>
+          <div class="formgrid" id="heightFields"></div>
+          <div class="field">
+            <label for="goal" data-i18n="goal">Goal</label
+            ><select id="goal">
+              <option value="cut" data-i18n="cut">Cut · lose fat</option>
+              <option value="maintain" data-i18n="maintain">Maintain</option>
+              <option value="bulk" data-i18n="bulk">Regular bulk · gain muscle</option>
+              <option value="lean" data-i18n="lean">
+                Lean bulk · slow gains, advanced lifters
+              </option>
+            </select>
+          </div>
+        </div>
+        <h2 class="zsub" data-i18n="gymtitle">Gym schedule</h2>
+        <div class="formgrid">
+          <div class="field">
+            <label for="gymFreq" data-i18n="gymfreq">Gym visits per week (0–7)</label
+            ><select id="gymFreq"></select>
+          </div>
+          <div class="field">
+            <label for="gymMin" data-i18n="gymminutes">Minutes per gym session</label
+            ><input id="gymMin" type="number" min="1" max="240" value="60" />
+          </div>
+          <div class="field">
+            <label for="gymIntensity" data-i18n="gymintensity">Gym training intensity</label
+            ><select id="gymIntensity">
+              <option value="3.5" data-i18n="resistance">General resistance training</option>
+              <option value="6" data-i18n="vigorous">Vigorous strength training</option>
+              <option value="8" data-i18n="circuit">Vigorous circuit training</option>
+            </select>
+          </div>
+        </div>
+        <h2 class="zsub" data-i18n="sportsTitle">Sports &amp; martial arts</h2>
+        <div class="field">
+          <label for="sportsYes" data-i18n="sportsAsk"
+            >Do you play sports or practice martial arts?</label
+          ><select id="sportsYes">
+            <option value="no" data-i18n="no">No</option>
+            <option value="yes" data-i18n="yes">Yes</option>
+          </select>
+        </div>
+        <div id="sportsPanel" hidden>
+          <p class="zhelp" data-i18n="selectAll">
+            Select all that apply. Enter sessions and duration for each.
+          </p>
+          <div id="sportsList"></div>
+        </div>
+        <h2 class="zsub" data-i18n="cardioTitle">Cardio</h2>
+        <div class="field">
+          <label for="cardioYes" data-i18n="cardioAsk">Do you do cardio?</label
+          ><select id="cardioYes">
+            <option value="no" data-i18n="no">No</option>
+            <option value="yes" data-i18n="yes">Yes</option>
+          </select>
+        </div>
+        <div id="cardioPanel" hidden>
+          <p class="zhelp" data-i18n="cardioHelp">
+            Select run, walk, and/or bike. Log each workout only once.
+          </p>
+          <div id="cardioList"></div>
+          <div class="field">
+            <label for="machineYes" data-i18n="machineAsk">Do you use a cardio machine?</label
+            ><select id="machineYes">
+              <option value="no" data-i18n="no">No</option>
+              <option value="yes" data-i18n="yes">Yes</option>
+            </select>
+          </div>
+          <div id="machinePanel" class="zgroup zextra" hidden>
+            <h3 data-i18n="machineTitle">Machine session</h3>
+            <p class="zhelp" data-i18n="duplicate">
+              Record machine sessions separately only if they are not already included above.
+            </p>
+            <div class="formgrid">
+              <div class="field">
+                <label for="machineType" data-i18n="machine">Machine type</label
+                ><select id="machineType">
+                  <option value="treadmill" data-i18n="treadmill">Treadmill</option>
+                  <option value="bike" data-i18n="stationary">Stationary bike</option>
+                  <option value="elliptical" data-i18n="elliptical">Elliptical</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="machineFreq" data-i18n="frequency">Times per week (1–7)</label
+                ><select id="machineFreq"></select>
+              </div>
+              <div class="field">
+                <label for="machineMin" data-i18n="duration">Minutes per session</label
+                ><input id="machineMin" type="number" min="1" max="240" value="30" />
+              </div>
+              <div class="field">
+                <label for="machineSpeed" data-i18n="speed">Speed / effort setting (1–10)</label
+                ><input id="machineSpeed" type="number" min="1" max="10" step="1" value="5" />
+              </div>
+              <div class="field">
+                <label for="machineIncline" data-i18n="incline"
+                  >Incline / resistance setting (1–10)</label
+                ><input id="machineIncline" type="number" min="1" max="10" step="1" value="1" />
+              </div>
+            </div>
+            <p class="zhelp" data-i18n="machineHelp">
+              Machine level scales vary by device. These settings only adjust an approximate effort
+              estimate.
+            </p>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="calculate" type="button" data-i18n="calculate">Calculate my targets</button>
+        </div>
+        <div id="result" aria-live="polite"></div>
+      </section>
+      <div class="notice" data-i18n="method">
+        Estimates use Mifflin–St Jeor resting calories, a 1.2 everyday baseline, and additional net
+        exercise calories based on activity, duration, and weekly frequency. Exercise values are
+        estimates, not exact measurements. Lean bulk uses a +5% starting surplus, versus +12% for
+        regular bulk. Reassess progress after 2–4 weeks. For adults 18+; not medical advice.
+      </div>
+    </main>
+    <footer class="footer" data-i18n="footer">
+      Z-STANDARD · Estimates are educational, not medical advice. Your data stays in this browser.
+    </footer>
+    <script>
+      (() => {
+        "use strict";
+        const $ = (id) => document.getElementById(id);
+        const en = {
+          home: "Home",
+          navcalc: "Calculator",
+          navnut: "Food tracker",
+          navmeal: "Meal planner",
+          navwork: "Workouts",
+          navfat: "Body fat",
+          navgoal: "Goal timeline",
+          language: "Language",
+          eyebrow: "TRAIN SMARTER · EAT BETTER",
+          title: "Calorie & macro calculator",
+          intro:
+            "Estimate your daily calorie and macro targets from your actual weekly training schedule.",
+          details: "Your details",
+          units: "Measurement system",
+          us: "US · lb, ft/in",
+          metric: "Metric · kg, cm",
+          age: "Age (18+)",
+          sex: "Formula sex input",
+          male: "Male",
+          female: "Female",
+          weight: "Body weight",
+          weightunit: "Weight unit",
+          pounds: "Pounds (lb)",
+          kilograms: "Kilograms (kg)",
+          feet: "Height (feet)",
+          inches: "Additional inches (0–11)",
+          cm: "Height (cm)",
+          goal: "Goal",
+          cut: "Cut · lose fat",
+          maintain: "Maintain",
+          bulk: "Regular bulk · gain muscle",
+          lean: "Lean bulk · slow gains, advanced lifters",
+          gymtitle: "Gym schedule",
+          gymfreq: "Gym visits per week (0–7)",
+          gymminutes: "Minutes per gym session",
+          gymintensity: "Gym training intensity",
+          resistance: "General resistance training",
+          vigorous: "Vigorous strength training",
+          circuit: "Vigorous circuit training",
+          sportsTitle: "Sports & martial arts",
+          sportsAsk: "Do you play sports or practice martial arts?",
+          no: "No",
+          yes: "Yes",
+          selectAll: "Select all that apply. Enter sessions and duration for each.",
+          cardioTitle: "Cardio",
+          cardioAsk: "Do you do cardio?",
+          cardioHelp: "Select run, walk, and/or bike. Log each workout only once.",
+          machineAsk: "Do you use a cardio machine?",
+          machineTitle: "Machine session",
+          duplicate:
+            "Record machine sessions separately only if they are not already included above.",
+          machine: "Machine type",
+          treadmill: "Treadmill",
+          stationary: "Stationary bike",
+          elliptical: "Elliptical",
+          frequency: "Times per week (1–7)",
+          duration: "Minutes per session",
+          speed: "Speed / effort setting (1–10)",
+          incline: "Incline / resistance setting (1–10)",
+          machineHelp:
+            "Machine level scales vary by device. These settings only adjust an approximate effort estimate.",
+          calculate: "Calculate my targets",
+          method:
+            "Estimates use Mifflin–St Jeor resting calories, a 1.2 everyday baseline, and additional net exercise calories based on activity, duration, and weekly frequency. Exercise values are estimates, not exact measurements. Lean bulk uses a +5% starting surplus, versus +12% for regular bulk. Reassess progress after 2–4 weeks. For adults 18+; not medical advice.",
+          footer:
+            "Z-STANDARD · Estimates are educational, not medical advice. Your data stays in this browser.",
+          sessions: "Sessions per week (1–7)",
+          mins: "Minutes per session",
+          target: "Daily calorie target",
+          maintenance: "Estimated maintenance",
+          exercise: "Exercise contribution",
+          protein: "Protein",
+          fat: "Fat",
+          carbs: "Carbs",
+          macros: "Daily macro targets",
+          breakdown: "Show activity breakdown",
+          resting: "Resting calories",
+          baseline: "Baseline calories",
+          adjustment: "Goal adjustment",
+          none: "No scheduled exercise added",
+          day: "kcal/day",
+          dayavg: "kcal/day average",
+          invalid: "Please enter a valid value for",
+          range: "Allowed range",
+          gym: "Gym",
+          run: "Running",
+          walk: "Walking",
+          cycle: "Cycling outdoors",
+          basketball: "Basketball",
+          soccer: "Soccer",
+          football: "American football",
+          tennis: "Tennis (singles)",
+          volleyball: "Volleyball",
+          baseball: "Baseball / softball",
+          swimming: "Swimming",
+          hockey: "Hockey",
+          rugby: "Rugby",
+          badminton: "Badminton",
+          boxing: "Boxing",
+          kickboxing: "Kickboxing",
+          muay: "Muay Thai",
+          bjj: "Brazilian jiu-jitsu",
+          wrestling: "Wrestling",
+          judo: "Judo",
+          karate: "Karate",
+          tkd: "Taekwondo",
+          mma: "MMA training",
+        };
+        const es = {
+          home: "Inicio",
+          navcalc: "Calculadora",
+          navnut: "Registro de alimentos",
+          navmeal: "Planificador de comidas",
+          navwork: "Entrenamientos",
+          navfat: "Grasa corporal",
+          navgoal: "Plazo de objetivos",
+          language: "Idioma",
+          eyebrow: "ENTRENA MEJOR · COME MEJOR",
+          title: "Calculadora de calorías y macronutrientes",
+          intro:
+            "Estima tus calorías y macronutrientes diarios según tu entrenamiento semanal real.",
+          details: "Tus datos",
+          units: "Sistema de medidas",
+          us: "EE. UU. · lb, pies/pulg.",
+          metric: "Métrico · kg, cm",
+          age: "Edad (18+)",
+          sex: "Sexo para la fórmula",
+          male: "Masculino",
+          female: "Femenino",
+          weight: "Peso corporal",
+          weightunit: "Unidad de peso",
+          pounds: "Libras (lb)",
+          kilograms: "Kilogramos (kg)",
+          feet: "Estatura (pies)",
+          inches: "Pulgadas adicionales (0–11)",
+          cm: "Estatura (cm)",
+          goal: "Objetivo",
+          cut: "Definición · perder grasa",
+          maintain: "Mantener",
+          bulk: "Volumen tradicional · ganar músculo",
+          lean: "Volumen limpio · ganancia lenta, atletas avanzados",
+          gymtitle: "Frecuencia de gimnasio",
+          gymfreq: "Visitas al gimnasio por semana (0–7)",
+          gymminutes: "Minutos por sesión de gimnasio",
+          gymintensity: "Intensidad del entrenamiento",
+          resistance: "Entrenamiento de fuerza general",
+          vigorous: "Entrenamiento de fuerza intenso",
+          circuit: "Circuito intenso",
+          sportsTitle: "Deportes y artes marciales",
+          sportsAsk: "¿Practicas deportes o artes marciales?",
+          no: "No",
+          yes: "Sí",
+          selectAll:
+            "Marca todas las opciones que correspondan. Indica sesiones y duración de cada una.",
+          cardioTitle: "Cardio",
+          cardioAsk: "¿Haces cardio?",
+          cardioHelp:
+            "Selecciona correr, caminar o montar en bicicleta. No registres la misma sesión dos veces.",
+          machineAsk: "¿Usas una máquina de cardio?",
+          machineTitle: "Sesión en máquina",
+          duplicate:
+            "Registra las sesiones en máquina por separado solo si no están incluidas arriba.",
+          machine: "Tipo de máquina",
+          treadmill: "Cinta de correr",
+          stationary: "Bicicleta estática",
+          elliptical: "Elíptica",
+          frequency: "Veces por semana (1–7)",
+          duration: "Minutos por sesión",
+          speed: "Velocidad / esfuerzo (1–10)",
+          incline: "Inclinación / resistencia (1–10)",
+          machineHelp:
+            "Las escalas varían según la máquina. Estos ajustes solo cambian una estimación aproximada del esfuerzo.",
+          calculate: "Calcular mis objetivos",
+          method:
+            "Las estimaciones usan la fórmula Mifflin–St Jeor, un factor base diario de 1,2 y calorías netas adicionales por ejercicio según actividad, duración y frecuencia. Son aproximaciones, no mediciones exactas. El volumen limpio tiene un superávit inicial de +5%, frente al +12% del volumen tradicional. Revisa tu progreso después de 2–4 semanas. Solo para adultos de 18 años o más; no es asesoramiento médico.",
+          footer:
+            "Z-STANDARD · Las estimaciones son educativas y no constituyen consejo médico. Tus datos permanecen en este navegador.",
+          sessions: "Sesiones por semana (1–7)",
+          mins: "Minutos por sesión",
+          target: "Objetivo diario de calorías",
+          maintenance: "Mantenimiento estimado",
+          exercise: "Gasto adicional por ejercicio",
+          protein: "Proteínas",
+          fat: "Grasas",
+          carbs: "Carbohidratos",
+          macros: "Macronutrientes diarios",
+          breakdown: "Ver desglose de actividades",
+          resting: "Calorías en reposo",
+          baseline: "Calorías base",
+          adjustment: "Ajuste del objetivo",
+          none: "No se agregó ejercicio programado",
+          day: "kcal/día",
+          dayavg: "kcal/día de promedio",
+          invalid: "Introduce un valor válido para",
+          range: "Rango permitido",
+          gym: "Gimnasio",
+          run: "Correr",
+          walk: "Caminar",
+          cycle: "Ciclismo al aire libre",
+          basketball: "Baloncesto",
+          soccer: "Fútbol",
+          football: "Fútbol americano",
+          tennis: "Tenis individual",
+          volleyball: "Voleibol",
+          baseball: "Béisbol / sóftbol",
+          swimming: "Natación",
+          hockey: "Hockey",
+          rugby: "Rugby",
+          badminton: "Bádminton",
+          boxing: "Boxeo",
+          kickboxing: "Kickboxing",
+          muay: "Muay Thai",
+          bjj: "Jiu-jitsu brasileño",
+          wrestling: "Lucha libre",
+          judo: "Judo",
+          karate: "Karate",
+          tkd: "Taekwondo",
+          mma: "Entrenamiento de MMA",
+        };
+        const extraLocales = {
+          fr: {
+            home: "Accueil",
+            navcalc: "Calculateur",
+            navnut: "Journal alimentaire",
+            navmeal: "Planificateur de repas",
+            navwork: "Entraînements",
+            navfat: "Masse grasse",
+            navgoal: "Plan des objectifs",
+            language: "Langue",
+            eyebrow: "ENTRAÎNEZ-VOUS MIEUX · MANGEZ MIEUX",
+            title: "Calculateur de calories et de macronutriments",
+            intro:
+              "Estimez vos calories et macronutriments quotidiens selon vos entraînements hebdomadaires.",
+            details: "Vos informations",
+            units: "Système de mesure",
+            us: "États-Unis · lb, pieds/pouces",
+            metric: "Métrique · kg, cm",
+            age: "Âge (18 ans et plus)",
+            sex: "Sexe utilisé pour la formule",
+            male: "Homme",
+            female: "Femme",
+            weight: "Poids corporel",
+            weightunit: "Unité de poids",
+            pounds: "Livres (lb)",
+            kilograms: "Kilogrammes (kg)",
+            feet: "Taille (pieds)",
+            inches: "Pouces supplémentaires (0–11)",
+            cm: "Taille (cm)",
+            goal: "Objectif",
+            cut: "Sèche · perdre de la graisse",
+            maintain: "Maintenir",
+            bulk: "Prise de masse classique · gagner du muscle",
+            lean: "Prise de masse lente · sportifs confirmés",
+            gymtitle: "Fréquence de salle",
+            gymfreq: "Séances à la salle par semaine (0–7)",
+            gymminutes: "Minutes par séance à la salle",
+            gymintensity: "Intensité à la salle",
+            resistance: "Musculation générale",
+            vigorous: "Musculation intense",
+            circuit: "Entraînement en circuit intense",
+            sportsTitle: "Sports et arts martiaux",
+            sportsAsk: "Pratiquez-vous un sport ou un art martial ?",
+            no: "Non",
+            yes: "Oui",
+            selectAll:
+              "Cochez toutes les activités pratiquées. Indiquez leur fréquence et leur durée.",
+            cardioTitle: "Cardio",
+            cardioAsk: "Faites-vous du cardio ?",
+            cardioHelp:
+              "Choisissez course, marche et/ou vélo. Ne comptez pas deux fois la même séance.",
+            machineAsk: "Utilisez-vous une machine de cardio ?",
+            machineTitle: "Séance sur machine",
+            duplicate:
+              "Enregistrez les séances sur machine séparément uniquement si elles ne figurent pas déjà ci-dessus.",
+            machine: "Type de machine",
+            treadmill: "Tapis de course",
+            stationary: "Vélo d’appartement",
+            elliptical: "Vélo elliptique",
+            frequency: "Séances par semaine (1–7)",
+            duration: "Minutes par séance",
+            speed: "Vitesse / effort (1–10)",
+            incline: "Inclinaison / résistance (1–10)",
+            machineHelp:
+              "Les niveaux varient selon les machines. Ces réglages ne modifient qu’une estimation approximative de l’effort.",
+            calculate: "Calculer mes objectifs",
+            method:
+              "Estimations basées sur Mifflin–St Jeor, un facteur quotidien de 1,2 et les calories nettes supplémentaires liées à la fréquence et à la durée des exercices. Ce ne sont pas des mesures exactes. Surplus initial de +5 % pour une prise de masse lente contre +12 % pour une prise de masse classique. Réévaluez après 2 à 4 semaines. Réservé aux adultes ; pas un avis médical.",
+            footer:
+              "Z-STANDARD · Estimations éducatives, pas un avis médical. Vos données restent dans ce navigateur.",
+            sessions: "Séances par semaine (1–7)",
+            mins: "Minutes par séance",
+            target: "Objectif calorique quotidien",
+            maintenance: "Maintien estimé",
+            exercise: "Dépense supplémentaire liée à l’exercice",
+            protein: "Protéines",
+            fat: "Lipides",
+            carbs: "Glucides",
+            macros: "Objectifs quotidiens de macronutriments",
+            breakdown: "Afficher le détail des activités",
+            resting: "Calories au repos",
+            baseline: "Calories de base",
+            adjustment: "Ajustement de l’objectif",
+            none: "Aucune séance ajoutée",
+            day: "kcal/jour",
+            dayavg: "kcal/jour en moyenne",
+            invalid: "Veuillez saisir une valeur valide pour",
+            range: "Plage autorisée",
+            gym: "Salle de sport",
+            run: "Course à pied",
+            walk: "Marche",
+            cycle: "Vélo en extérieur",
+            basketball: "Basket-ball",
+            soccer: "Football",
+            football: "Football américain",
+            tennis: "Tennis en simple",
+            volleyball: "Volley-ball",
+            baseball: "Baseball / softball",
+            swimming: "Natation",
+            hockey: "Hockey",
+            rugby: "Rugby",
+            badminton: "Badminton",
+            boxing: "Boxe",
+            kickboxing: "Kick-boxing",
+            muay: "Muay-thaï",
+            bjj: "Jiu-jitsu brésilien",
+            wrestling: "Lutte",
+            judo: "Judo",
+            karate: "Karaté",
+            tkd: "Taekwondo",
+            mma: "Entraînement MMA",
+          },
+          pt: {
+            home: "Início",
+            navcalc: "Calculadora",
+            navnut: "Diário alimentar",
+            navmeal: "Planejador de refeições",
+            navwork: "Treinos",
+            navfat: "Gordura corporal",
+            navgoal: "Plano de metas",
+            language: "Idioma",
+            eyebrow: "TREINE MELHOR · ALIMENTE-SE MELHOR",
+            title: "Calculadora de calorias e macronutrientes",
+            intro: "Estime suas calorias e macronutrientes diários com base nos treinos semanais.",
+            details: "Seus dados",
+            units: "Sistema de medidas",
+            us: "EUA · lb, pés/pol.",
+            metric: "Métrico · kg, cm",
+            age: "Idade (18+)",
+            sex: "Sexo usado na fórmula",
+            male: "Masculino",
+            female: "Feminino",
+            weight: "Peso corporal",
+            weightunit: "Unidade de peso",
+            pounds: "Libras (lb)",
+            kilograms: "Quilogramas (kg)",
+            feet: "Altura (pés)",
+            inches: "Polegadas adicionais (0–11)",
+            cm: "Altura (cm)",
+            goal: "Meta",
+            cut: "Definição · perder gordura",
+            maintain: "Manter",
+            bulk: "Ganho de massa tradicional · ganhar músculo",
+            lean: "Ganho de massa controlado · atletas avançados",
+            gymtitle: "Frequência na academia",
+            gymfreq: "Visitas à academia por semana (0–7)",
+            gymminutes: "Minutos por sessão na academia",
+            gymintensity: "Intensidade do treino",
+            resistance: "Musculação geral",
+            vigorous: "Musculação intensa",
+            circuit: "Treino em circuito intenso",
+            sportsTitle: "Esportes e artes marciais",
+            sportsAsk: "Você pratica esportes ou artes marciais?",
+            no: "Não",
+            yes: "Sim",
+            selectAll: "Marque todas as atividades. Informe a frequência e a duração de cada uma.",
+            cardioTitle: "Cardio",
+            cardioAsk: "Você faz cardio?",
+            cardioHelp:
+              "Selecione corrida, caminhada e/ou bicicleta. Não conte a mesma sessão duas vezes.",
+            machineAsk: "Você usa aparelho de cardio?",
+            machineTitle: "Sessão em aparelho",
+            duplicate:
+              "Registre sessões em aparelhos separadamente somente se não estiverem incluídas acima.",
+            machine: "Tipo de aparelho",
+            treadmill: "Esteira",
+            stationary: "Bicicleta ergométrica",
+            elliptical: "Elíptico",
+            frequency: "Vezes por semana (1–7)",
+            duration: "Minutos por sessão",
+            speed: "Velocidade / esforço (1–10)",
+            incline: "Inclinação / resistência (1–10)",
+            machineHelp:
+              "As escalas variam por aparelho. Estas configurações apenas ajustam uma estimativa aproximada de esforço.",
+            calculate: "Calcular minhas metas",
+            method:
+              "Estimativas baseadas em Mifflin–St Jeor, fator diário de 1,2 e calorias líquidas adicionais de exercícios conforme duração e frequência. Não são medidas exatas. Ganho de massa controlado usa superávit inicial de +5%, contra +12% no tradicional. Reavalie após 2 a 4 semanas. Apenas adultos; não é orientação médica.",
+            footer:
+              "Z-STANDARD · Estimativas educativas, não são orientação médica. Seus dados ficam neste navegador.",
+            sessions: "Sessões por semana (1–7)",
+            mins: "Minutos por sessão",
+            target: "Meta diária de calorias",
+            maintenance: "Manutenção estimada",
+            exercise: "Gasto adicional com exercícios",
+            protein: "Proteínas",
+            fat: "Gorduras",
+            carbs: "Carboidratos",
+            macros: "Metas diárias de macronutrientes",
+            breakdown: "Mostrar detalhamento das atividades",
+            resting: "Calorias em repouso",
+            baseline: "Calorias de base",
+            adjustment: "Ajuste da meta",
+            none: "Nenhuma sessão adicionada",
+            day: "kcal/dia",
+            dayavg: "kcal/dia em média",
+            invalid: "Informe um valor válido para",
+            range: "Intervalo permitido",
+            gym: "Academia",
+            run: "Corrida",
+            walk: "Caminhada",
+            cycle: "Ciclismo ao ar livre",
+            basketball: "Basquete",
+            soccer: "Futebol",
+            football: "Futebol americano",
+            tennis: "Tênis individual",
+            volleyball: "Vôlei",
+            baseball: "Beisebol / softbol",
+            swimming: "Natação",
+            hockey: "Hóquei",
+            rugby: "Rúgbi",
+            badminton: "Badminton",
+            boxing: "Boxe",
+            kickboxing: "Kickboxing",
+            muay: "Muay Thai",
+            bjj: "Jiu-jitsu brasileiro",
+            wrestling: "Luta livre",
+            judo: "Judô",
+            karate: "Caratê",
+            tkd: "Taekwondo",
+            mma: "Treino de MMA",
+          },
+          de: {
+            home: "Startseite",
+            navcalc: "Rechner",
+            navnut: "Ernährungstagebuch",
+            navmeal: "Mahlzeitenplaner",
+            navwork: "Training",
+            navfat: "Körperfett",
+            navgoal: "Zielplan",
+            language: "Sprache",
+            eyebrow: "BESSER TRAINIEREN · BESSER ESSEN",
+            title: "Kalorien- und Makronährstoffrechner",
+            intro:
+              "Schätze deinen täglichen Kalorien- und Makrobedarf anhand deines wöchentlichen Trainings.",
+            details: "Deine Angaben",
+            units: "Maßsystem",
+            us: "USA · lb, Fuß/Zoll",
+            metric: "Metrisch · kg, cm",
+            age: "Alter (18+)",
+            sex: "Geschlecht für die Formel",
+            male: "Männlich",
+            female: "Weiblich",
+            weight: "Körpergewicht",
+            weightunit: "Gewichtseinheit",
+            pounds: "Pfund (lb)",
+            kilograms: "Kilogramm (kg)",
+            feet: "Größe (Fuß)",
+            inches: "Zusätzliche Zoll (0–11)",
+            cm: "Größe (cm)",
+            goal: "Ziel",
+            cut: "Definieren · Fett verlieren",
+            maintain: "Halten",
+            bulk: "Klassischer Muskelaufbau · Muskeln aufbauen",
+            lean: "Langsamer Muskelaufbau · Fortgeschrittene",
+            gymtitle: "Fitnessstudio",
+            gymfreq: "Studiobesuche pro Woche (0–7)",
+            gymminutes: "Minuten pro Studiobesuch",
+            gymintensity: "Trainingsintensität",
+            resistance: "Allgemeines Krafttraining",
+            vigorous: "Intensives Krafttraining",
+            circuit: "Intensives Zirkeltraining",
+            sportsTitle: "Sport und Kampfsport",
+            sportsAsk: "Betreibst du Sport oder Kampfsport?",
+            no: "Nein",
+            yes: "Ja",
+            selectAll: "Wähle alle zutreffenden Aktivitäten sowie Häufigkeit und Dauer.",
+            cardioTitle: "Ausdauertraining",
+            cardioAsk: "Machst du Ausdauertraining?",
+            cardioHelp: "Wähle Laufen, Gehen und/oder Radfahren. Jede Einheit nur einmal zählen.",
+            machineAsk: "Verwendest du ein Cardiogerät?",
+            machineTitle: "Training am Gerät",
+            duplicate:
+              "Erfasse Geräteeinheiten nur separat, wenn sie oben noch nicht enthalten sind.",
+            machine: "Geräteart",
+            treadmill: "Laufband",
+            stationary: "Heimtrainer",
+            elliptical: "Crosstrainer",
+            frequency: "Mal pro Woche (1–7)",
+            duration: "Minuten pro Einheit",
+            speed: "Tempo / Anstrengung (1–10)",
+            incline: "Steigung / Widerstand (1–10)",
+            machineHelp:
+              "Die Gerätestufen sind nicht einheitlich. Diese Angaben verändern nur eine grobe Schätzung.",
+            calculate: "Meine Ziele berechnen",
+            method:
+              "Schätzungen basieren auf Mifflin–St Jeor, einem täglichen Basisfaktor von 1,2 und zusätzlichen Netto-Trainingskalorien nach Dauer und Häufigkeit. Dies sind keine exakten Messungen. Langsamer Muskelaufbau nutzt anfänglich +5 % Überschuss statt +12 % beim klassischen Aufbau. Nach 2–4 Wochen überprüfen. Nur für Erwachsene; keine medizinische Beratung.",
+            footer:
+              "Z-STANDARD · Die Schätzungen dienen der Bildung, nicht der medizinischen Beratung. Deine Daten bleiben in diesem Browser.",
+            sessions: "Einheiten pro Woche (1–7)",
+            mins: "Minuten pro Einheit",
+            target: "Tägliches Kalorienziel",
+            maintenance: "Geschätzter Erhaltungsbedarf",
+            exercise: "Zusätzlicher Trainingsverbrauch",
+            protein: "Eiweiß",
+            fat: "Fett",
+            carbs: "Kohlenhydrate",
+            macros: "Tägliche Makronährstoffziele",
+            breakdown: "Aktivitäten anzeigen",
+            resting: "Ruhekalorien",
+            baseline: "Basiskalorien",
+            adjustment: "Zielanpassung",
+            none: "Keine Trainingseinheiten hinzugefügt",
+            day: "kcal/Tag",
+            dayavg: "kcal/Tag im Durchschnitt",
+            invalid: "Bitte gültigen Wert eingeben für",
+            range: "Zulässiger Bereich",
+            gym: "Fitnessstudio",
+            run: "Laufen",
+            walk: "Gehen",
+            cycle: "Radfahren im Freien",
+            basketball: "Basketball",
+            soccer: "Fußball",
+            football: "American Football",
+            tennis: "Tennis (Einzel)",
+            volleyball: "Volleyball",
+            baseball: "Baseball / Softball",
+            swimming: "Schwimmen",
+            hockey: "Hockey",
+            rugby: "Rugby",
+            badminton: "Badminton",
+            boxing: "Boxen",
+            kickboxing: "Kickboxen",
+            muay: "Muay Thai",
+            bjj: "Brasilianisches Jiu-Jitsu",
+            wrestling: "Ringen",
+            judo: "Judo",
+            karate: "Karate",
+            tkd: "Taekwondo",
+            mma: "MMA-Training",
+          },
+        };
+        const sports = [
+          ["basketball", 6.5],
+          ["soccer", 7],
+          ["football", 6],
+          ["tennis", 8],
+          ["volleyball", 4],
+          ["baseball", 5],
+          ["swimming", 7],
+          ["hockey", 8],
+          ["rugby", 8],
+          ["badminton", 5.5],
+          ["boxing", 7.8],
+          ["kickboxing", 7.5],
+          ["muay", 7.5],
+          ["bjj", 6],
+          ["wrestling", 6],
+          ["judo", 7],
+          ["karate", 5],
+          ["tkd", 7],
+          ["mma", 8],
+        ];
+        const cardio = [
+          ["run", 8],
+          ["walk", 3.5],
+          ["cycle", 7],
+        ];
+        let lang = "en",
+          lastResult = false;
+        const t = (k) =>
+          (lang === "es" ? es : lang === "en" ? en : extraLocales[lang] || en)[k] || en[k] || k;
+        function frequency(el, zero) {
+          for (let n = zero ? 0 : 1; n <= 7; n++) {
+            let o = document.createElement("option");
+            o.value = n;
+            o.textContent = n + "×";
+            el.append(o);
+          }
+          el.value = zero ? "3" : "2";
+        }
+        frequency($("gymFreq"), true);
+        frequency($("machineFreq"), false);
+        function makeChecks(container, arr, group) {
+          for (let i = 0; i < arr.length; i++) {
+            let [key] = arr[i],
+              id = group + i,
+              div = document.createElement("div");
+            div.className = "zgroup";
+            div.innerHTML = `<div class="zcheck"><input id="${id}" type="checkbox"><label for="${id}" data-i18n="${key}"></label></div><div id="${id}Fields" class="formgrid" hidden><div class="field"><label for="${id}Freq" data-i18n="sessions"></label><select id="${id}Freq"></select></div><div class="field"><label for="${id}Min" data-i18n="mins"></label><input id="${id}Min" type="number" min="1" max="240" value="60"></div></div>`;
+            $(container).append(div);
+            frequency($(id + "Freq"), false);
+            $(id).addEventListener("change", () => {
+              $(id + "Fields").hidden = !$(id).checked;
+            });
+          }
+        }
+        makeChecks("sportsList", sports, "sport");
+        makeChecks("cardioList", cardio, "cardio");
+        function renderHeight() {
+          const metric = $("units").value === "metric",
+            ft = $("feet")?.value || "5",
+            inch = $("inches")?.value || "10",
+            cm = $("cm")?.value || "177.8";
+          $("heightFields").innerHTML = metric
+            ? `<div class="field"><label for="cm">${t("cm")}</label><input id="cm" type="number" min="90" max="250" step="0.1" value="${cm}"></div>`
+            : `<div class="field"><label for="feet">${t("feet")}</label><input id="feet" type="number" min="1" max="8" value="${ft}"></div><div class="field"><label for="inches">${t("inches")}</label><input id="inches" type="number" min="0" max="11.99" step="0.1" value="${inch}"></div>`;
+          $("weightLabel").textContent = t(metric ? "kilograms" : "pounds");
+        }
+        function toggle() {
+          const sport = $("sportsYes").value === "yes",
+            card = $("cardioYes").value === "yes";
+          $("sportsPanel").hidden = !sport;
+          $("cardioPanel").hidden = !card;
+          $("machinePanel").hidden = !(card && $("machineYes").value === "yes");
+        }
+        ["sportsYes", "cardioYes", "machineYes"].forEach((id) =>
+          $(id).addEventListener("change", toggle),
+        );
+        $("units").addEventListener("change", () => {
+          let m = $("units").value === "metric",
+            w = Number($("weight").value);
+          if (w > 0 && Number.isFinite(w))
+            $("weight").value = (m ? w / 2.2046226218 : w * 2.2046226218).toFixed(1);
+          let feet = $("feet") ? Number($("feet").value) : null,
+            inches = $("inches") ? Number($("inches").value) : null,
+            cm = $("cm") ? Number($("cm").value) : null;
+          renderHeight();
+          if (m && feet !== null && inches !== null)
+            $("cm").value = ((feet * 12 + inches) * 2.54).toFixed(1);
+          if (!m && cm !== null) {
+            let total = cm / 2.54,
+              ft = Math.floor(total / 12);
+            $("feet").value = ft;
+            $("inches").value = (total - ft * 12).toFixed(1);
+          }
+        });
+        function renderLanguage() {
+          document.documentElement.lang = lang;
+          $("siteLanguage").value = lang;
+          document.querySelectorAll("[data-i18n]").forEach((el) => {
+            el.textContent = t(el.dataset.i18n);
+          });
+          renderHeight();
+          if (lastResult) calculate();
+        }
+        $("siteLanguage").addEventListener("change", () => {
+          lang = $("siteLanguage").value;
+          try {
+            localStorage.setItem("zstandard_language", lang);
+          } catch (e) {}
+          renderLanguage();
+        });
+        function val(id, min, max) {
+          let el = $(id),
+            v = Number(el.value);
+          if (el.value.trim() === "" || !Number.isFinite(v) || v < min || v > max)
+            throw Error(
+              t("invalid") +
+                " " +
+                (el.closest(".field")?.querySelector("label")?.textContent || id) +
+                ". " +
+                t("range") +
+                ": " +
+                min +
+                "–" +
+                max +
+                ".",
+            );
+          return v;
+        }
+        function calculate() {
+          lastResult = true;
+          try {
+            const metric = $("units").value === "metric",
+              weight = val("weight", metric ? 25 : 55, metric ? 350 : 770),
+              kg = metric ? weight : weight / 2.2046226218,
+              height = metric
+                ? val("cm", 90, 250)
+                : (val("feet", 1, 8) * 12 + val("inches", 0, 11.99)) * 2.54,
+              age = val("age", 18, 100),
+              resting = 10 * kg + 6.25 * height - 5 * age + ($("sex").value === "male" ? 5 : -161);
+            let weekly = 0,
+              parts = [];
+            function add(name, met, mins, freq) {
+              let avg = (Math.max(0, met - 1) * kg * (mins / 60) * freq) / 7;
+              weekly += avg;
+              parts.push([name, avg]);
+            }
+            const g = val("gymFreq", 0, 7);
+            if (g) add("gym", Number($("gymIntensity").value), val("gymMin", 1, 240), g);
+            function gather(arr, prefix, active) {
+              if (!active) return;
+              arr.forEach(([key, met], i) => {
+                let id = prefix + i;
+                if ($(id).checked) add(key, met, val(id + "Min", 1, 240), val(id + "Freq", 1, 7));
+              });
+            }
+            gather(sports, "sport", $("sportsYes").value === "yes");
+            const active = $("cardioYes").value === "yes";
+            gather(cardio, "cardio", active);
+            if (active && $("machineYes").value === "yes") {
+              let kind = $("machineType").value,
+                speed = val("machineSpeed", 1, 10),
+                incline = val("machineIncline", 1, 10),
+                base = { treadmill: 4, bike: 4.5, elliptical: 4.5 }[kind],
+                met = Math.min(10, base + 0.48 * (speed - 1) + 0.2 * (incline - 1));
+              add(
+                { treadmill: "treadmill", bike: "stationary", elliptical: "elliptical" }[kind],
+                met,
+                val("machineMin", 1, 240),
+                val("machineFreq", 1, 7),
+              );
+            }
+            let baseline = resting * 1.2,
+              maintenance = baseline + weekly,
+              goal = $("goal").value,
+              mult = { cut: 0.85, maintain: 1, bulk: 1.12, lean: 1.05 }[goal],
+              target = maintenance * mult,
+              protein = kg * (goal === "cut" || goal === "lean" ? 2 : 1.8),
+              fat = kg * 0.8,
+              carbs = Math.max(0, (target - 4 * protein - 9 * fat) / 4),
+              fmt = (n) =>
+                Math.round(n).toLocaleString(
+                  { en: "en-US", es: "es-ES", fr: "fr-FR", pt: "pt-BR", de: "de-DE" }[lang] ||
+                    "en-US",
+                ),
+              stat = (label, value, unit) =>
+                `<div class="zstat"><small>${label}</small><strong>${fmt(value)}</strong><small>${unit}</small></div>`;
+            $("result").innerHTML =
+              `<div class="zresults">${stat(t("target"), target, t("day"))}${stat(t("maintenance"), maintenance, t("day"))}${stat(t("exercise"), weekly, t("dayavg"))}</div><h3 class="zsub">${t("macros")}</h3><div class="zresults">${stat(t("protein"), protein, "g")}${stat(t("fat"), fat, "g")}${stat(t("carbs"), carbs, "g")}</div><details class="zextra"><summary>${t("breakdown")}</summary><p>${t("resting")}: ${fmt(resting)} · ${t("baseline")}: ${fmt(baseline)} · ${t("adjustment")}: ${goal === "cut" ? "−15%" : goal === "maintain" ? "0%" : goal === "lean" ? "+5%" : "+12%"}</p><ul>${parts.length ? parts.map(([key, v]) => `<li>${t(key)}: +${fmt(v)} ${t("dayavg")}</li>`).join("") : `<li>${t("none")}</li>`}</ul></details>`;
+          } catch (err) {
+            $("result").innerHTML = `<p class="zerror" role="alert"></p>`;
+            $("result").querySelector("p").textContent = err.message;
+          }
+        }
+        $("calculate").addEventListener("click", calculate);
+        try {
+          const stored = localStorage.getItem("zstandard_language");
+          if (["en", "es", "fr", "pt", "de"].includes(stored)) lang = stored;
+        } catch (e) {}
+        window.addEventListener("storage", (event) => {
+          if (
+            event.key === "zstandard_language" &&
+            ["en", "es", "fr", "pt", "de"].includes(event.newValue)
+          ) {
+            lang = event.newValue;
+            renderLanguage();
+          }
+        });
+        renderLanguage();
+        toggle();
+        calculate();
+      })();
+    </script>
+  </body>
 </html>
