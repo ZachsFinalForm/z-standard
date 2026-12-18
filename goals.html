@@ -102,6 +102,31 @@
       <input data-measure="weight" id="goalWeight" step="any" type="number" value="165"/>
      </div>
      <div class="field">
+      <label for="goalTargetType">
+       Set target by
+      </label>
+      <select id="goalTargetType">
+       <option value="weight">
+        Target weight
+       </option>
+       <option value="bodyfat">
+        Body fat percentage
+       </option>
+      </select>
+     </div>
+     <div class="field hidden" id="currentBodyFatField">
+      <label for="currentBodyFat">
+       Current body fat (%)
+      </label>
+      <input id="currentBodyFat" max="70" min="2" step="0.1" type="number" value="25"/>
+     </div>
+     <div class="field hidden" id="targetBodyFatField">
+      <label for="targetBodyFat">
+       Target body fat (%)
+      </label>
+      <input id="targetBodyFat" max="70" min="2" step="0.1" type="number" value="20"/>
+     </div>
+     <div class="field">
       <label for="goalLevel">
        Experience
       </label>
@@ -160,11 +185,92 @@
     <div aria-live="polite" id="goalResult">
     </div>
    </section>
+   <section class="card" id="journeyGuide">
+    <h2>
+     Weekly progress and next steps
+    </h2>
+    <p>
+     Log a weekly average weight, monitor recovery, and use the phase-by-phase guidance above. Adjust only after reviewing consistent trends.
+    </p>
+    <div class="formgrid">
+     <div class="field">
+      <label for="checkinDate">
+       Check-in date
+      </label>
+      <input id="checkinDate" type="date"/>
+     </div>
+     <div class="field">
+      <label for="checkinWeight">
+       Weekly average weight
+      </label>
+      <input id="checkinWeight" max="700" min="30" step="0.1" type="number"/>
+     </div>
+     <div class="field">
+      <label for="checkinEnergy">
+       Energy and recovery
+      </label>
+      <select id="checkinEnergy">
+       <option value="good">
+        Good
+       </option>
+       <option value="okay">
+        Okay
+       </option>
+       <option value="low">
+        Low
+       </option>
+      </select>
+     </div>
+     <div class="field">
+      <label for="checkinNotes">
+       Notes
+      </label>
+      <input id="checkinNotes" maxlength="180" placeholder="Sleep, hunger, training, consistency"/>
+     </div>
+    </div>
+    <div class="actions">
+     <button id="saveCheckin" type="button">
+      Save weekly check-in
+     </button>
+     <button class="alt" id="clearCheckins" type="button">
+      Clear check-ins
+     </button>
+    </div>
+    <p aria-live="polite" id="checkinStatus">
+    </p>
+    <div id="checkinHistory">
+    </div>
+    <h3>
+     Your journey checklist
+    </h3>
+    <div class="goal-checklist">
+     <label>
+      <input data-journey="baseline" type="checkbox"/>
+      Record starting measurements
+     </label>
+     <label>
+      <input data-journey="nutrition" type="checkbox"/>
+      Set calorie and protein targets
+     </label>
+     <label>
+      <input data-journey="training" type="checkbox"/>
+      Follow a weekly training schedule
+     </label>
+     <label>
+      <input data-journey="review" type="checkbox"/>
+      Review 2&ndash;3 weeks of progress
+     </label>
+    </div>
+   </section>
   </main>
   <footer class="footer">
    Z-STANDARD &middot; Estimates are educational, not medical advice. Your data stays in this browser. Exercise substitutions may not suit every injury or disability.
   </footer>
   <script defer="" src="app.js">
+  </script>
+  <script defer="" src="locale_catalog.js">
+  </script>
+  <script defer="" src="language.js">
   </script>
  </body>
 </html>
