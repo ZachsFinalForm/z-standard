@@ -161,5 +161,68 @@
   </footer>
   <script defer="" src="app.js">
   </script>
+  <script defer="" src="locale_catalog.js">
+  </script>
+  <script defer="" src="language.js">
+  </script>
+  <script>
+   // Translate dynamically generated height labels in the Your Details form.
+   (() => {
+    const rules = [
+     [/^additional\s+inches\b/i, 'Pulgadas adicionales'],
+     [/^height\s*\(?feet\)?/i, 'Altura (pies)'],
+     [/^kilograms\s*\(kg\)/i, 'Kilogramos (kg)']
+    ];
+    const reverse = [
+     [/^pulgadas adicionales/i, 'Additional inches'],
+     [/^altura \(pies\)/i, 'Height (feet)'],
+     [/^kilogramos \(kg\)/i, 'Kilograms (kg)']
+    ];
+    function spanish() {
+     const language = document.querySelector('select[id*="lang" i],select[name*="lang" i],[data-language-select]');
+     const value = language?.value || document.documentElement.lang || '';
+     return /^es(?:[-_]|$)/i.test(value);
+    }
+    function replacePrefix(text, patterns) {
+     for (const [pattern, replacement] of patterns) {
+      if (pattern.test(text)) return text.replace(pattern, replacement);
+     }
+     return text;
+    }
+    function apply() {
+     const area = document.getElementById('heightFields')?.closest('section');
+     if (!area) return;
+     const patterns = spanish() ? rules : reverse;
+     const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
+     let node;
+     while ((node = walker.nextNode())) {
+      if (!node.parentElement?.closest('label, .notice, [data-unit-label]')) continue;
+      const changed = replacePrefix(node.nodeValue.trim(), patterns);
+      if (changed !== node.nodeValue.trim()) node.nodeValue = node.nodeValue.replace(node.nodeValue.trim(), changed);
+     }
+     area.querySelectorAll('input[placeholder], input[aria-label]').forEach(input => {
+      for (const attr of ['placeholder', 'aria-label']) {
+       const old = input.getAttribute(attr);
+       if (old) { const next = replacePrefix(old, patterns); if (next !== old) input.setAttribute(attr, next); }
+      }
+     });
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+     const area = document.getElementById('heightFields')?.closest('section');
+     if (!area) return;
+     let scheduled = false;
+     const schedule = () => {
+      if (scheduled) return;
+      scheduled = true;
+      queueMicrotask(() => { scheduled = false; apply(); });
+     };
+     new MutationObserver(schedule).observe(area, { childList: true, subtree: true, characterData: true });
+     new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+     document.addEventListener('change', schedule);
+     document.addEventListener('click', schedule);
+     schedule();
+    });
+   })();
+  </script>
  </body>
 </html>
